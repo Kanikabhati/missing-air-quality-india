@@ -1,63 +1,72 @@
-
 # Missing Air Quality Data in India: Gap-Length Stratified Imputation
 
 ## Problem
 
-India's CPCB air quality monitoring network suffers from frequent missing data due to equipment failures, power outages, and transmission issues. Standard imputation methods are often tested on clean data — not on real station-level gaps.
+India's CPCB air quality monitoring network suffers from frequent missing data due to equipment failures, power outages, and transmission interruptions. Existing imputation studies often evaluate methods on pre-cleaned datasets or report a single overall error, rather than evaluating performance across real-world gap lengths.
 
 ## Data
 
-Real hourly CPCB data from 3 Delhi stations with different missingness levels (from Kaggle `rohanrao/air-quality-data-in-india`, `station_hour.csv`):
+Real hourly CPCB data from three Delhi stations with sharply different missingness levels (Kaggle `rohanrao/air-quality-data-in-india`, `station_hour.csv`):
 
-- **DL027** — 2.06% missing (clean)
-- **DL007** — 42.50% missing (medium)
-- **DL014** — 55.27% missing (high)
+| Station | Total hours | Missing PM2.5 | Missing % |
+| ------- | ----------- | ------------- | --------- |
+| DL027   | 21,134      | 435           | 2.06%     |
+| DL007   | 48,192      | 20,480        | 42.50%    |
+| DL014   | 48,128      | 26,600        | 55.27%    |
 
-Total: 117,454 hourly rows, 10 pollutant variables.
+Variables: PM2.5, PM10, NO, NO2, NOx, NH3, CO, SO2, O3, AQI.
 
 ## Methods
 
-Evaluated 3 imputation methods on PM2.5:
+Five imputation approaches evaluated on PM2.5:
 
-1. **Linear interpolation** (time-local baseline)
-2. **KNN imputation** (multivariate, k=5)
-3. **MICE / IterativeImputer** (multivariate iterative regression)
+1. **Mean imputation** (baseline)
+2. **Forward-fill** (baseline)
+3. **Linear interpolation** (time-local)
+4. **KNN imputation** (k=5, multivariate)
+5. **MICE / IterativeImputer** (iterative regression, multivariate)
 
-Evaluation: simulated gaps of **2h, 12h, and 48h** inside observed blocks; measured MAE and RMSE against true held-out values.
+Gap lengths tested: **Short (2h), Medium (12h), Long (48h)** inside observed blocks (20 random tests per cell), evaluated by **MAE and RMSE (mean ± SD)**. Robustness: repeated on **PM10** and a fourth station (**DL013**), plus a **real-gap adjacency test** around genuine CPCB missing blocks.
 
 ## Key Findings
 
-- **Short gaps (2h):** Linear interpolation is best on clean stations; KNN/MICE are better when station missingness is high.
-- **Medium gaps (12h):** MICE wins on all three stations (MAE 13.5–18.5 vs Linear 27.2–37.9).
-- **Long gaps (48h):** MICE wins consistently; Linear error is 2–3× higher.
-- **Practical guide:** Use Linear for short gaps on clean data; use MICE for any gap ≥12h or on high-missingness stations.
+- **Mean and Forward-fill are unreliable everywhere** (MAE 26–61).
+- **Medium (12h) and Long (48h) gaps:** **MICE wins on all three stations** (MAE 13.5–23.2), beating Linear by up to 3×.
+- **Short (2h) gaps:** **Linear wins on clean/medium stations** (DL027: 13.50; DL007: 27.27), but **KNN/MICE beat Linear on the heavily missing station DL014** (9.39/9.69 vs 14.93).
+- **Real-gap adjacency test confirms the same ranking**: MICE has the lowest MAE near genuine CPCB outages on all three stations (15.07, 31.82, 27.03).
 
+### Main Results Table (MAE)
 
+| Station | Gap    | Mean  | ForwardFill | Linear | KNN   | MICE  |
+| ------- | ------ | ----- | ----------- | ------ | ----- | ----- |
+| DL027   | Short  | 36.67 | 26.08       | 13.50  | 21.70 | 17.14 |
+| DL027   | Medium | 49.41 | 42.30       | 30.37  | 26.63 | 15.14 |
+| DL027   | Long   | 34.00 | 52.85       | 36.31  | 18.58 | 14.79 |
+| DL007   | Short  | 38.79 | 26.35       | 27.27  | 32.03 | 28.53 |
+| DL007   | Medium | 42.54 | 37.64       | 27.18  | 18.79 | 18.53 |
+| DL007   | Long   | 42.95 | 60.83       | 47.39  | 34.76 | 23.20 |
+| DL014   | Short  | 46.54 | 25.08       | 14.93  | 9.39  | 9.69  |
+| DL014   | Medium | 42.73 | 53.06       | 37.92  | 15.66 | 13.52 |
+| DL014   | Long   | 34.72 | 48.74       | 44.37  | 17.70 | 14.29 |
 
-### Key Result Table (Mean Absolute Error)
+## Practical Recommendation
 
-| Station | Missing % | Short (2h)               | Medium (12h) | Long (48h)   |
-| ------- | --------- | ------------------------ | ------------ | ------------ |
-| DL027   | 2.06%     | Linear (13.50)           | MICE (15.14) | MICE (14.79) |
-| DL007   | 42.50%    | Linear (27.27)           | MICE (18.53) | MICE (23.20) |
-| DL014   | 55.27%    | KNN (9.39) / MICE (9.69) | MICE (13.52) | MICE (14.29) |
+- Short gap + clean station → **Linear interpolation**
+- Short gap + heavily missing station → **KNN or MICE**
+- Any gap ≥12h → **MICE**
 
-## Files
+## Limitations & Future Work
 
-- `step1_get_data.py` — download and inspect dataset
-- `step2_prepare_stations.py` — build hourly grids for 3 stations
-- `step3_impute_compare.py` — run gap-stratified imputation comparison
-- `step4_plots.py` — generate MAE comparison chart
-- `imputation_results.csv` — full results (MAE, RMSE, std)
-- `mae_table_for_thesis.csv` — pivot table for paper
-- `mae_comparison.png` — figure
+- Only three Delhi stations; generalisation to other cities and pollutants needs testing.
+- High variance across real gaps (SD up to 116) reflects heterogeneous sensor failure modes; MNAR-aware methods should be explored.
+- Future work: seasonal stratification, probabilistic imputation with uncertainty intervals, and benchmarking against deep-learning imputation.
 
-## How to run
+## Reproducibility
 
-```bash
-pip install pandas numpy scikit-learn matplotlib
-python step1_get_data.py
-python step2_prepare_stations.py
-python step3_impute_compare.py
-python step4_plots.py
-```
+- Python 3.14, `pandas`, `numpy`, `scikit-learn`, `matplotlib`.
+- Scripts run in order: `step1` → `step7`; full experiment completes in under 1 minute.
+- Raw data (`station_hour.csv`, `three_stations_hourly.csv`) excluded via `.gitignore`; download via `kagglehub.dataset_download("rohanrao/air-quality-data-in-india")`.
+
+## License
+
+MIT License for code.
