@@ -32,6 +32,16 @@ Evaluation: simulated gaps of **2h, 12h, and 48h** inside observed blocks; measu
 - **Long gaps (48h):** MICE wins consistently; Linear error is 2–3× higher.
 - **Practical guide:** Use Linear for short gaps on clean data; use MICE for any gap ≥12h or on high-missingness stations.
 
+
+
+### Key Result Table (Mean Absolute Error)
+
+| Station | Missing % | Short (2h)               | Medium (12h) | Long (48h)   |
+| ------- | --------- | ------------------------ | ------------ | ------------ |
+| DL027   | 2.06%     | Linear (13.50)           | MICE (15.14) | MICE (14.79) |
+| DL007   | 42.50%    | Linear (27.27)           | MICE (18.53) | MICE (23.20) |
+| DL014   | 55.27%    | KNN (9.39) / MICE (9.69) | MICE (13.52) | MICE (14.29) |
+
 ## Files
 
 - `step1_get_data.py` — download and inspect dataset
