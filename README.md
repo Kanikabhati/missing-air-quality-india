@@ -46,6 +46,24 @@ Gap lengths tested: **Short (2h), Medium (12h), Long (48h)** inside observed blo
 | DL014   | Medium | 42.73 | 53.06       | 37.92           | 15.66          | **13.52** |
 | DL014   | Long   | 34.72 | 48.74       | 44.37           | 17.70          | **14.29** |
 
+
+
+## XGBoost vs Classical Methods (MAE)
+
+| Station | Gap    | Linear | KNN   | MICE            | XGBoost         |
+| ------- | ------ | ------ | ----- | --------------- | --------------- |
+| DL007   | Short  | 27.27  | 32.18 | 25.70           | **24.97** |
+| DL007   | Medium | 27.18  | 18.62 | **18.33** | 20.03           |
+| DL007   | Long   | 47.39  | 34.51 | **23.41** | 33.01           |
+| DL014   | Short  | 14.93  | 9.10  | 9.62            | **8.43**  |
+| DL014   | Medium | 37.92  | 15.55 | **12.59** | 13.22           |
+| DL014   | Long   | 44.37  | 17.61 | **13.95** | 14.57           |
+| DL027   | Short  | 13.50  | 21.55 | 16.38           | **12.36** |
+| DL027   | Medium | 30.37  | 27.56 | **14.69** | 15.92           |
+| DL027   | Long   | 36.31  | 18.40 | 14.93           | **14.90** |
+
+**Conclusion:** XGBoost dominates short gaps (2h), MICE dominates medium and long gaps (12h, 48h). Linear interpolation is no longer competitive once a modern ML baseline is included.
+
 ## 10-Station Benchmark (Overall Average MAE)
 
 | Gap Type     | Linear          | KNN   | MICE            | Winner           |
